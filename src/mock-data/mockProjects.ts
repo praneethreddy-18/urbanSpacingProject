@@ -1,0 +1,266 @@
+import { InteriorProject } from '@/types';
+
+export const initialProjects: InteriorProject[] = [
+  {
+    id: 'prj-hyd-apt',
+    slug: 'modern-luxury-apartment-hyderabad',
+    name: 'Modern Luxury Apartment – Hyderabad',
+    category: 'Residential',
+    location: 'Jubilee Hills, Hyderabad',
+    areaSqFt: '3,850 sq.ft',
+    completionYear: '2026',
+    duration: '11 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'Conceived for a cosmopolitan family overlooking Jubilee Hills, this sky residence balances warm limestone surfaces, smoked European oak millwork, and quiet bronze architectural reveals. Every threshold was re-proportioned to draw natural morning light deep into the formal living and dining pavilion.',
+    designHighlights: [
+      'Full-height Statuario marble hearth & concealed acoustic entertainment wall',
+      'Seamless pocket-glass partition separating the formal living room from the show kitchen',
+      'Custom brass-inlaid foyer portal with bespoke alabaster sconces',
+      'Automated Lutron lighting scenes calibrated for daytime entertaining and evening calm',
+    ],
+    materialsAndFinishes: [
+      { label: 'Flooring', detail: 'Honed Italian Botticino marble & engineered smoked oak' },
+      { label: 'Wall Panelling', detail: 'Fluted walnut veneer with champagne bronze trims' },
+      { label: 'Upholstery', detail: 'Belgian bouclé, raw silk drapery & saddle leather accents' },
+      { label: 'Hardware', detail: 'Brushed brass architectural pulls & Blum Legrabox systems' },
+    ],
+    featured: true,
+    views: 1840,
+    inquiries: 64,
+  },
+  {
+    id: 'prj-knr-villa',
+    slug: 'minimalist-villa-karimnagar',
+    name: 'Minimalist Villa – Karimnagar',
+    category: 'Residential',
+    location: 'Bhagyanagar, Karimnagar',
+    areaSqFt: '4,600 sq.ft',
+    completionYear: '2026',
+    duration: '14 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'A serene double-height courtyard residence designed around tropical minimalism. Earthy lime-plaster walls, monolithic travertine plinths, and hand-crafted cane and teakwood furniture create an effortless indoor-outdoor dialogue with the central landscaped water court.',
+    designHighlights: [
+      'Double-height sunlit atrium with suspended sculptural linen pendants',
+      'Monolithic fluted teak staircase with floating cantilevered treads',
+      'Private ground-floor parents’ suite opening onto a shaded verandah',
+      'Dedicated backlit onyx pooja sanctum anchored in solid Burma teak',
+    ],
+    materialsAndFinishes: [
+      { label: 'Walls', detail: 'Breathable mineral lime wash in warm bone & sand tones' },
+      { label: 'Joinery', detail: 'Natural Burma teakwood & woven rattan inserts' },
+      { label: 'Stone', detail: 'Sandblasted Kota & Roman vein-cut travertine' },
+      { label: 'Textiles', detail: 'Handloom organic cotton & muted ochre linen' },
+    ],
+    featured: true,
+    views: 1420,
+    inquiries: 48,
+  },
+  {
+    id: 'prj-hyd-kitchen',
+    slug: 'contemporary-kitchen-hyderabad',
+    name: 'Contemporary Kitchen – Hyderabad',
+    category: 'Modular Kitchen',
+    location: 'Gachibowli, Hyderabad',
+    areaSqFt: '420 sq.ft',
+    completionYear: '2026',
+    duration: '5 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'Engineered as both a culinary workhorse and social heart of a contemporary penthouse, this open-plan kitchen pairs warm cashmere-matte cabinetry with a monolithic book-matched quartz waterfall island and concealed utility wet kitchen.',
+    designHighlights: [
+      '3.4-meter sculptural waterfall island seating four with integrated induction zone',
+      'Floor-to-ceiling pocket appliance garage concealing ovens, coffee bar & pantry',
+      'Handleless Gola profile channels in champagne anodised aluminium',
+      'Tinted bronze-glass vitrine cabinets with warm 3000K vertical shelf lighting',
+    ],
+    materialsAndFinishes: [
+      { label: 'Shutters', detail: 'Anti-fingerprint FENIX NTM matte cashmere & fluted oak' },
+      { label: 'Countertop', detail: 'Calacatta Gold engineered quartz (20mm mitred edge)' },
+      { label: 'Hardware', detail: 'Blum Aventos lift-ups & Space Tower pull-out pantry' },
+      { label: 'Lighting', detail: 'Recessed linear CRI 95+ LED strips in warm bronze profiles' },
+    ],
+    featured: true,
+    views: 1690,
+    inquiries: 71,
+  },
+  {
+    id: 'prj-sec-bedroom',
+    slug: 'premium-bedroom-design-secunderabad',
+    name: 'Premium Bedroom Design – Secunderabad',
+    category: 'Bedroom',
+    location: 'Sainikpuri, Secunderabad',
+    areaSqFt: '680 sq.ft',
+    completionYear: '2025',
+    duration: '6 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'A boutique hotel-inspired master suite designed with tactile layering, quiet acoustic panelling, and a bespoke walk-in dressing gallery behind bronze-framed reeded glass doors.',
+    designHighlights: [
+      'Wrap-around upholstered boucle & smoked ash headboard wall',
+      'Walk-in wardrobe with leather-lined accessory island & sensor illumination',
+      'Window reading lounge bench overlooking landscaped garden canopy',
+      'Hidden motorized blackout blinds & layered dimmable pendant sconces',
+    ],
+    materialsAndFinishes: [
+      { label: 'Wardrobes', detail: 'Fluted bronze glass in matte black aluminium frames' },
+      { label: 'Panelling', detail: 'Natural ash wood slats & acoustic felt backing' },
+      { label: 'Fabrics', detail: 'Oatmeal linen, textured wool rug & brushed brass hardware' },
+      { label: 'Flooring', detail: 'Herringbone warm oak engineered planks' },
+    ],
+    featured: true,
+    views: 1210,
+    inquiries: 39,
+  },
+  {
+    id: 'prj-wgl-office',
+    slug: 'luxury-office-interior-warangal',
+    name: 'Luxury Office Interior – Warangal',
+    category: 'Commercial',
+    location: 'Hanamkonda, Warangal',
+    areaSqFt: '5,200 sq.ft',
+    completionYear: '2026',
+    duration: '9 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'A flagship corporate headquarters for an architectural infrastructure firm, elevating workplace culture with warm walnut panelling, acoustic boardrooms, a stone-clad reception gallery, and biophilic breakout lounges.',
+    designHighlights: [
+      'Sculptural travertine reception desk backed by backlit brand monolith',
+      '16-seater acoustic executive boardroom with concealed AV & motorized shades',
+      'Private MD suite with integrated library shelving and lounge seating',
+      'Open-plan studio bays engineered with sound-absorbing ceiling baffles',
+    ],
+    materialsAndFinishes: [
+      { label: 'Partitions', detail: 'Double-glazed acoustic slimline black anodized frames' },
+      { label: 'Ceiling', detail: 'Warm wood-wool acoustic baffles & recessed linear lights' },
+      { label: 'Workstations', detail: 'Matte walnut laminate with brushed steel pedestals' },
+      { label: 'Flooring', detail: 'Italian terrazzo reception & acoustic modular carpet tiles' },
+    ],
+    featured: true,
+    views: 1090,
+    inquiries: 34,
+  },
+  {
+    id: 'prj-banjara-living',
+    slug: 'travertine-sky-lounge-banjara-hills',
+    name: 'Travertine Sky Lounge – Banjara Hills',
+    category: 'Living Room',
+    location: 'Banjara Hills, Hyderabad',
+    areaSqFt: '920 sq.ft',
+    completionYear: '2025',
+    duration: '6 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'A formal entertaining lounge anchored by curved modular seating, bespoke bronze shelving, and a monolithic Roman travertine feature wall designed for art collectors.',
+    designHighlights: [
+      'Curved 6-seater performance linen sofa framing skyline views',
+      'Museum-grade adjustable picture lighting over curated canvases',
+      'Concealed bar cabinet lined in antique mirror and brushed brass',
+    ],
+    materialsAndFinishes: [
+      { label: 'Feature Wall', detail: 'Unfilled Roman travertine with brass reveals' },
+      { label: 'Furnishings', detail: 'Custom curved linen sofa & solid walnut coffee plinths' },
+      { label: 'Lighting', detail: 'Bespoke Italian alabaster chandelier & recessed tracks' },
+    ],
+    featured: false,
+    views: 940,
+    inquiries: 27,
+  },
+  {
+    id: 'prj-kokapet-kitchen',
+    slug: 'charcoal-brass-culinary-studio-kokapet',
+    name: 'Charcoal & Brass Culinary Studio – Kokapet',
+    category: 'Modular Kitchen',
+    location: 'Kokapet, Hyderabad',
+    areaSqFt: '360 sq.ft',
+    completionYear: '2026',
+    duration: '5 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'Warm taupe cabinetry paired with smoked oak breakfast bar seating and seamless sintered stone countertops for effortless daily family gatherings.',
+    designHighlights: [
+      'Cantilevered oak breakfast overhang integrated into stone island',
+      'Tall pull-out pantry columns with internal LED strips',
+      'Built-in wine chiller and espresso niche',
+    ],
+    materialsAndFinishes: [
+      { label: 'Cabinetry', detail: 'Matte taupe lacquer & smoked oak veneer' },
+      { label: 'Counter', detail: 'Dekton Laurent sintered stone' },
+    ],
+    featured: false,
+    views: 810,
+    inquiries: 23,
+  },
+  {
+    id: 'prj-atelier-boutique',
+    slug: 'maison-atelier-boutique-jubilee-hills',
+    name: 'Maison Atelier Flagship Boutique – Hyderabad',
+    category: 'Commercial',
+    location: 'Road No. 36, Jubilee Hills',
+    areaSqFt: '2,400 sq.ft',
+    completionYear: '2025',
+    duration: '8 Weeks',
+    coverImage:
+      'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1600&q=85',
+    gallery: [
+      'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1582037928769-181f2644ecb7?auto=format&fit=crop&w=1400&q=85',
+    ],
+    overview:
+      'A gallery-like couture retail flagship crafted with arched lime-plaster niches, brushed brass garment rails, and sculpted travertine display plinths.',
+    designHighlights: [
+      'Arched architectural portals guiding customers through curated collections',
+      'VIP bridal fitting suite with theatrical mirror lighting',
+      'Seamless microcement flooring with inlaid brass thresholds',
+    ],
+    materialsAndFinishes: [
+      { label: 'Surfaces', detail: 'Microcement flooring & textured mineral plaster' },
+      { label: 'Display', detail: 'Satin-finished solid brass rails & honed travertine pedestals' },
+    ],
+    featured: false,
+    views: 760,
+    inquiries: 19,
+  },
+];
