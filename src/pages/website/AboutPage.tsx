@@ -17,6 +17,7 @@ import { usePageTracking } from '@/hooks/usePageTracking';
 import { SafeImage } from '@/components/common/SafeImage';
 import { RevealBlock, StaggerGrid, StaggerItem } from '@/components/common/MotionReveal';
 import { FloatingWhatsAppButton } from '@/components/website/FloatingWhatsAppButton';
+import { STUDIO_GOOGLE_MAPS_URL } from '@/utils/mapsLinks';
 
 export const AboutPage: React.FC = () => {
   usePageTracking('About Us', '/about');
@@ -97,9 +98,15 @@ export const AboutPage: React.FC = () => {
                   </div>
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#C9A978] shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">
+                    <a
+                      href={STUDIO_GOOGLE_MAPS_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Open Urban Spacing Interiors on Google Maps"
+                      className="leading-relaxed hover:text-[#C9A978] hover:underline transition-colors cursor-pointer"
+                    >
                       {websiteSettings.address}, {websiteSettings.city}
-                    </span>
+                    </a>
                   </div>
                 </div>
               </div>

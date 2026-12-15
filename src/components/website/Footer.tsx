@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { STUDIO_GOOGLE_MAPS_URL } from '@/utils/mapsLinks';
 
 export const Footer: React.FC = () => {
   const { websiteSettings, services } = useApp();
@@ -97,12 +98,18 @@ export const Footer: React.FC = () => {
             <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A978] mb-5">
               Design Studio
             </h4>
-            <div className="flex items-start gap-3 text-sm text-[#D9CEBD]/85">
+            <a
+              href={STUDIO_GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noreferrer"
+              title="Open Urban Spacing Interiors on Google Maps"
+              className="flex items-start gap-3 text-sm text-[#D9CEBD]/85 hover:text-[#C9A978] hover:underline transition-colors cursor-pointer"
+            >
               <MapPin className="w-4 h-4 text-[#C9A978] shrink-0 mt-1" />
               <span>
                 {websiteSettings.address}, {websiteSettings.city}
               </span>
-            </div>
+            </a>
             <div className="flex items-center gap-3 text-sm text-[#D9CEBD]/85">
               <Phone className="w-4 h-4 text-[#C9A978] shrink-0" />
               <span>{websiteSettings.phone}</span>

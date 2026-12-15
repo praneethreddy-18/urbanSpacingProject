@@ -16,6 +16,7 @@ import { usePageTracking } from '@/hooks/usePageTracking';
 import { SafeImage } from '@/components/common/SafeImage';
 import { ProjectCard } from '@/components/website/ProjectCard';
 import { FloatingWhatsAppButton } from '@/components/website/FloatingWhatsAppButton';
+import { getGoogleMapsLocationUrl } from '@/utils/mapsLinks';
 
 export const ProjectDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -81,10 +82,16 @@ export const ProjectDetailsPage: React.FC = () => {
             <span className="rounded-full bg-[#B08D57] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#1F1D1B]">
               {project.category}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs backdrop-blur-sm">
+            <a
+              href={getGoogleMapsLocationUrl(project.location)}
+              target="_blank"
+              rel="noreferrer"
+              title={`View ${project.location} on Google Maps`}
+              className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs backdrop-blur-sm hover:bg-[#C9A978] hover:text-[#1F1D1B] hover:underline transition-colors cursor-pointer"
+            >
               <MapPin className="w-3.5 h-3.5 text-[#C9A978]" />
               {project.location}
-            </span>
+            </a>
           </div>
 
           <h1 className="font-serif text-4xl sm:text-6xl font-medium">{project.name}</h1>

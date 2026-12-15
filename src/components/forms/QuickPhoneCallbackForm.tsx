@@ -174,11 +174,23 @@ export const QuickPhoneCallbackForm: React.FC<QuickPhoneCallbackFormProps> = ({
       </div>
 
       {error && (
-        <p className="text-xs text-rose-400 pl-3">{error}</p>
+        <p
+          className={`text-xs pl-3 ${
+            variant === 'dark' ? 'text-rose-400' : 'text-rose-600 font-medium'
+          }`}
+        >
+          {error}
+        </p>
       )}
 
       {result && !result.verified && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-[11px] text-rose-200">
+        <div
+          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] ${
+            variant === 'dark'
+              ? 'border-rose-400/30 bg-rose-500/15 text-rose-200'
+              : 'border-rose-200 bg-rose-50 text-rose-700'
+          }`}
+        >
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{result.message}</span>
         </div>

@@ -1,12 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  BedDouble,
-  Briefcase,
   CheckCircle2,
-  ChefHat,
-  Home,
+  Compass,
+  DraftingCompass,
+  LampCeiling,
+  Layers,
   Loader2,
   PhoneCall,
   ShieldCheck,
@@ -25,49 +26,44 @@ import {
 
 const SCOPES = [
   {
-    id: 'full-home',
-    label: 'Full Home Interiors',
-    icon: Home,
-    basePerSqFt: 1650,
-    timeline: '8–12 Weeks',
-    image:
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'kitchen',
-    label: 'Modular Kitchen',
-    icon: ChefHat,
-    basePerSqFt: 2100,
-    timeline: '4–6 Weeks',
-    image:
-      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'living',
-    label: 'Living Room Design',
-    icon: Sofa,
+    id: 'floor-plans',
+    label: 'Floor Plans',
+    icon: Compass,
     basePerSqFt: 1450,
-    timeline: '4–7 Weeks',
-    image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85',
+    timeline: '5–10 Days',
+    image: '/images/services/floor-plans.jpg',
   },
   {
-    id: 'bedroom',
-    label: 'Bedroom Design',
-    icon: BedDouble,
-    basePerSqFt: 1400,
-    timeline: '4–6 Weeks',
-    image:
-      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=85',
+    id: 'furniture-layouts',
+    label: 'Furniture Layouts',
+    icon: Sofa,
+    basePerSqFt: 1550,
+    timeline: '5–10 Days',
+    image: '/images/services/furniture-layouts.jpg',
   },
   {
-    id: 'office',
-    label: 'Office Interiors',
-    icon: Briefcase,
+    id: '3d-visualisations',
+    label: '3D Visualisations',
+    icon: Layers,
+    basePerSqFt: 1850,
+    timeline: '10–18 Days',
+    image: '/images/services/3d-visualisations.jpg',
+  },
+  {
+    id: 'production-drawings',
+    label: 'Production Drawings',
+    icon: DraftingCompass,
+    basePerSqFt: 1650,
+    timeline: '10–15 Days',
+    image: '/images/services/production-drawings.jpg',
+  },
+  {
+    id: 'false-ceiling',
+    label: 'False Ceiling Designs',
+    icon: LampCeiling,
     basePerSqFt: 1750,
-    timeline: '6–10 Weeks',
-    image:
-      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=85',
+    timeline: '5–10 Days',
+    image: '/images/services/false-ceiling-designs.jpg',
   },
 ] as const;
 
@@ -107,9 +103,9 @@ function mapEstimateToBudgetBand(lakhsMid: number): string {
 }
 
 export const SpaceEstimatorSection: React.FC = () => {
-  const { showToast, openJourneyModal } = useApp();
+  const { showToast } = useApp();
 
-  const [scopeId, setScopeId] = useState<string>('full-home');
+  const [scopeId, setScopeId] = useState<string>('3d-visualisations');
   const [areaSqFt, setAreaSqFt] = useState<number>(1850);
   const [tierId, setTierId] = useState<string>('signature');
 
@@ -125,11 +121,7 @@ export const SpaceEstimatorSection: React.FC = () => {
   const selectedTier = FINISH_TIERS.find((t) => t.id === tierId) || FINISH_TIERS[1];
 
   const estimate = useMemo(() => {
-    const effectiveArea =
-      selectedScope.id === 'kitchen' || selectedScope.id === 'bedroom'
-        ? Math.min(areaSqFt, 900)
-        : areaSqFt;
-    const mid = (effectiveArea * selectedScope.basePerSqFt * selectedTier.multiplier) / 100000;
+    const mid = (areaSqFt * selectedScope.basePerSqFt * selectedTier.multiplier) / 100000;
     const minL = Math.max(2.5, Math.round(mid * 0.88 * 10) / 10);
     const maxL = Math.round(mid * 1.12 * 10) / 10;
     return {
@@ -333,14 +325,13 @@ export const SpaceEstimatorSection: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={openJourneyModal}
+              <Link
+                to="/book-consultation"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A7B4F] hover:underline self-start sm:self-center shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                Full 6-Step Brief →
-              </button>
+                Full Consultation Form →
+              </Link>
             </motion.div>
           </div>
 

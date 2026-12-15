@@ -5,6 +5,7 @@ import { usePageTracking } from '@/hooks/usePageTracking';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { RevealBlock } from '@/components/common/MotionReveal';
 import { FloatingWhatsAppButton } from '@/components/website/FloatingWhatsAppButton';
+import { STUDIO_GOOGLE_MAPS_URL } from '@/utils/mapsLinks';
 
 export const ContactPage: React.FC = () => {
   usePageTracking('Contact Us', '/contact');
@@ -39,9 +40,15 @@ export const ContactPage: React.FC = () => {
                 <MapPin className="w-5 h-5 text-[#9A7B4F] shrink-0 mt-0.5" />
                 <div>
                   <div className="font-semibold text-[#1F1D1B]">Flagship Design Studio</div>
-                  <p>
+                  <a
+                    href={STUDIO_GOOGLE_MAPS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open Urban Spacing Interiors on Google Maps"
+                    className="hover:text-[#9A7B4F] hover:underline transition-colors cursor-pointer"
+                  >
                     {websiteSettings.address}, {websiteSettings.city}
-                  </p>
+                  </a>
                 </div>
               </div>
 

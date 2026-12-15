@@ -24,7 +24,7 @@ export const ServicesPage: React.FC = () => {
               Design & Turnkey Services
             </h1>
             <p className="mt-4 text-base text-[#4A453F]">
-              Whether commissioning an entire villa, a precision modular kitchen, or a flagship corporate office, explore our specialized interior design verticals.
+              From scaled Floor Plans and Furniture Layouts to photorealistic 3D Visualisations, GFC Production Drawings, and False Ceiling Designs, explore our five core architectural disciplines.
             </p>
           </div>
           <Link

@@ -8,7 +8,13 @@
 export const environment = {
   googleScriptUrl: (import.meta.env.VITE_GOOGLE_SCRIPT_URL || '').trim(),
   powerAutomateUrl: (import.meta.env.VITE_POWER_AUTOMATE_URL || '').trim(),
+  featurableWidgetId: (import.meta.env.VITE_FEATURABLE_WIDGET_ID || '').trim(),
 } as const;
+
+export function isFeaturableConfigured(): boolean {
+  const id = environment.featurableWidgetId;
+  return id.length > 0 && !id.includes('YOUR_WIDGET_ID');
+}
 
 export function isGoogleScriptConfigured(): boolean {
   const url = environment.googleScriptUrl;

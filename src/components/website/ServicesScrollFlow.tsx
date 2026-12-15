@@ -1,368 +1,284 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useScroll,
-  useSpring,
-} from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   MessageCircle,
   Sparkles,
   Wallet,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { InteriorService } from '@/types';
 import { SafeImage } from '@/components/common/SafeImage';
 import { LUXURY_EASE, RevealBlock } from '@/components/common/MotionReveal';
-
-interface FlowServiceStepProps {
-  service: InteriorService;
-  index: number;
-  isActive: boolean;
-  onBecomeActive: (idx: number) => void;
-  registerNode: (idx: number, el: HTMLDivElement | null) => void;
-  onBookConsultation: () => void;
-}
-
-const FlowServiceStep: React.FC<FlowServiceStepProps> = ({
-  service,
-  index,
-  isActive,
-  onBecomeActive,
-  registerNode,
-  onBookConsultation,
-}) => {
-  const stepRef = useRef<HTMLDivElement>(null);
-  const inCenterBand = useInView(stepRef, {
-    margin: '-36% 0px -36% 0px',
-    amount: 'some',
-  });
-
-  useEffect(() => {
-    if (inCenterBand) {
-      onBecomeActive(index);
-    }
-  }, [inCenterBand, index, onBecomeActive]);
-
-  const setRefs = (el: HTMLDivElement | null) => {
-    (stepRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
-    registerNode(index, el);
-  };
-
-  return (
-    <motion.div
-      ref={setRefs}
-      initial={{ opacity: 0.28, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 'some', margin: '-50px 0px -50px 0px' }}
-      transition={{ duration: 0.9, ease: LUXURY_EASE }}
-      className="relative pl-10 sm:pl-14 pb-16 last:pb-4"
-    >
-      {/* Timeline Node Dot */}
-      <motion.span
-        animate={{
-          scale: isActive ? 1.25 : 0.9,
-          backgroundColor: isActive ? '#C9A978' : '#2E2A26',
-          borderColor: isActive ? '#FAF8F5' : '#6A5E50',
-        }}
-        transition={{ duration: 0.5, ease: LUXURY_EASE }}
-        className="absolute left-[7px] sm:left-[11px] top-2 z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 shadow-md"
-      />
-
-      <div
-        className={`rounded-[1.75rem] border p-6 sm:p-8 transition-all duration-700 ${
-          isActive
-            ? 'border-[#C9A978]/65 bg-white/[0.06] shadow-2xl'
-            : 'border-white/10 bg-white/[0.02] opacity-70 hover:opacity-95'
-        }`}
-      >
-        {/* Mobile Image Preview */}
-        <div className="lg:hidden relative mb-5 h-52 overflow-hidden rounded-2xl border border-white/10">
-          <SafeImage
-            src={service.heroImage}
-            alt={service.name}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1D1B]/80 via-transparent to-transparent" />
-          <span className="absolute bottom-3 left-3 rounded-full bg-[#1F1D1B]/80 px-3 py-1 font-mono text-[10px] text-[#C9A978]">
-            0{index + 1} · {service.startingBudget}
-          </span>
-        </div>
-
-        {/* Service Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs tracking-[0.22em] text-[#C9A978]">
-            DISCIPLINE 0{index + 1}
-          </span>
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#C9A978]/35 bg-[#C9A978]/10 px-3 py-1 text-[#C9A978]">
-              <Wallet className="w-3 h-3" />
-              {service.startingBudget}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-[#EAE2D6]">
-              <Clock className="w-3 h-3 text-[#C9A978]" />
-              {service.typicalTimeline}
-            </span>
-          </div>
-        </div>
-
-        <h3 className="mt-3 font-serif text-3xl sm:text-4xl font-medium text-white">
-          {service.name}
-        </h3>
-        <p className="mt-1.5 text-sm font-medium text-[#C9A978]">{service.shortTagline}</p>
-        <p className="mt-3 text-sm leading-relaxed text-[#D9CEBD]/90">
-          {service.description}
-        </p>
-
-        {/* Complete Service Breakdown: Design Features + Client Benefits */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-white/10 pt-5">
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A978] mb-2.5">
-              Design &amp; Technical Specifications
-            </div>
-            <ul className="space-y-2">
-              {service.designFeatures.map((feat, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2 text-xs leading-relaxed text-[#EAE2D6]/90"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C9A978] shrink-0 mt-0.5" />
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-2.5">
-              Key Client Benefits
-            </div>
-            <ul className="space-y-2">
-              {service.benefits.map((benefit, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2 text-xs leading-relaxed text-[#EAE2D6]/90"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Service Actions */}
-        <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
-          <Link
-            to={`/services/${service.slug}`}
-            className="inline-flex items-center gap-2 rounded-full bg-[#B08D57] px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#1F1D1B] hover:bg-[#C9A978] transition"
-          >
-            Explore {service.name}
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-          <button
-            type="button"
-            onClick={onBookConsultation}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition"
-          >
-            Consult For This Space
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
 
 export const ServicesScrollFlow: React.FC = () => {
   const { services, openWhatsAppModal, openJourneyModal } = useApp();
   const activeServices = services.filter((s) => s.isActive);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const flowContainerRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const { scrollYProgress } = useScroll({
-    target: flowContainerRef,
-    offset: ['start 30%', 'end 75%'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 85,
-    damping: 22,
-    restDelta: 0.001,
-  });
-
-  const registerNode = (idx: number, el: HTMLDivElement | null) => {
-    nodeRefs.current[idx] = el;
-  };
-
-  const scrollToService = (idx: number) => {
-    setActiveIndex(idx);
-    const el = nodeRefs.current[idx];
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
   const currentService = activeServices[activeIndex] || activeServices[0];
+  if (!currentService) return null;
+
+  const goPrev = () =>
+    setActiveIndex((prev) => (prev - 1 + activeServices.length) % activeServices.length);
+  const goNext = () =>
+    setActiveIndex((prev) => (prev + 1) % activeServices.length);
 
   return (
-    <section className="bg-[#1F1D1B] text-[#FAF8F5] py-24">
+    <section className="bg-[#1F1D1B] text-[#FAF8F5] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <RevealBlock className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        {/* Compact Section Header */}
+        <RevealBlock className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A978]">
               Guided Service Flow
             </span>
-            <h2 className="mt-2 font-serif text-4xl sm:text-5xl font-medium">
-              Every Discipline, Unfolded As You Scroll
+            <h2 className="mt-2 font-serif text-3xl sm:text-5xl font-medium">
+              {activeServices.length} Core Disciplines, One Seamless Flow
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#D9CEBD]/85 leading-relaxed">
-              Move smoothly through all {activeServices.length} core design disciplines—from Floor Plans and Furniture Layouts to 3D Visualisations, Production Drawings, and False Ceiling Designs.
+            <p className="mt-2.5 text-sm sm:text-base text-[#D9CEBD]/85 leading-relaxed">
+              Select any stage below to explore deliverables, timelines, and specifications—without endless scrolling.
             </p>
           </div>
           <Link
             to="/services"
-            className="inline-flex items-center gap-2 rounded-full border border-[#C9A978]/40 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#C9A978] hover:bg-[#C9A978] hover:text-[#1F1D1B] transition self-start"
+            className="inline-flex items-center gap-2 rounded-full border border-[#C9A978]/40 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#C9A978] hover:bg-[#C9A978] hover:text-[#1F1D1B] transition self-start shrink-0"
           >
             View All Services
             <ArrowRight className="w-4 h-4" />
           </Link>
         </RevealBlock>
 
-        <div ref={flowContainerRef} className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Scroll-Driven Flow Timeline */}
-          <div className="lg:col-span-7 relative">
-            {/* Static Track Line */}
-            <div className="absolute left-[14px] sm:left-[18px] top-3 bottom-8 w-[2px] bg-white/10" />
-            {/* Animated Gold Scroll Progress Beam */}
-            <motion.div
-              style={{ scaleY: smoothProgress }}
-              className="absolute left-[14px] sm:left-[18px] top-3 bottom-8 w-[2px] origin-top bg-gradient-to-b from-[#C9A978] via-[#EAE2D6] to-[#9A7B4F]"
-            />
+        {/* Mobile Horizontal Pill Selector (< lg) */}
+        <div
+          role="tablist"
+          aria-label="Design disciplines"
+          className="lg:hidden -mx-4 px-4 mb-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar"
+        >
+          {activeServices.map((srv, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={srv.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveIndex(idx)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition ${
+                  isActive
+                    ? 'border-[#C9A978] bg-[#C9A978] text-[#1F1D1B] shadow-sm'
+                    : 'border-white/15 bg-white/[0.04] text-[#D9CEBD] hover:border-[#C9A978]/50'
+                }`}
+              >
+                <span className="font-mono text-[10px] opacity-80">0{idx + 1}</span>
+                <span>{srv.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
-            <div>
-              {activeServices.map((srv, idx) => (
-                <FlowServiceStep
-                  key={srv.id}
-                  service={srv}
-                  index={idx}
-                  isActive={idx === activeIndex}
-                  onBecomeActive={setActiveIndex}
-                  registerNode={registerNode}
-                  onBookConsultation={openJourneyModal}
-                />
-              ))}
+        {/* Main Compact 2-Column Interactive Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Desktop Left Column: Clean 5-Step Selector */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between gap-2.5">
+            <div className="space-y-2.5">
+              {activeServices.map((srv, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={srv.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`w-full text-left rounded-2xl border px-5 py-4 transition-all duration-300 flex items-center justify-between gap-4 ${
+                      isActive
+                        ? 'border-[#C9A978] bg-white/[0.08] shadow-lg'
+                        : 'border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[#C9A978] text-[#1F1D1B]'
+                            : 'border border-white/15 text-[#C9A978]'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-serif text-lg font-medium text-white truncate">
+                          {srv.name}
+                        </div>
+                        <div className="text-xs text-[#D9CEBD]/75 truncate">
+                          {srv.shortTagline}
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        isActive ? 'text-[#C9A978] translate-x-0.5' : 'text-white/30'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Step Counter & Prev/Next Controls */}
+            <div className="mt-2 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3">
+              <span className="font-mono text-xs text-[#D9CEBD]/80">
+                STAGE <span className="text-[#C9A978] font-semibold">0{activeIndex + 1}</span> / 0{activeServices.length}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous service"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-[#FAF8F5] hover:border-[#C9A978] hover:text-[#C9A978] transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next service"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-[#FAF8F5] hover:border-[#C9A978] hover:text-[#C9A978] transition"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Right Column: Sticky Live Visual Stage (Desktop) */}
-          {currentService && (
-            <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28">
-              <div className="overflow-hidden rounded-[2rem] border border-[#C9A978]/35 bg-[#2A2622] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#C9A978]">
-                    Live Service Spotlight
-                  </span>
-                  <span className="font-mono text-xs text-[#D9CEBD]">
-                    0{activeIndex + 1} / 0{activeServices.length}
-                  </span>
+          {/* Right Column: Active Discipline Card */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentService.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                className="h-full rounded-[1.75rem] border border-[#C9A978]/35 bg-white/[0.04] overflow-hidden shadow-2xl flex flex-col"
+              >
+                {/* Visual Banner */}
+                <div className="relative aspect-[16/9] sm:aspect-[21/10] overflow-hidden bg-[#141210]">
+                  <SafeImage
+                    src={currentService.heroImage}
+                    alt={currentService.name}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1F1D1B] via-[#1F1D1B]/25 to-transparent" />
+
+                  <div className="absolute top-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#1F1D1B]/85 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#C9A978] border border-[#C9A978]/35 backdrop-blur-md">
+                      DISCIPLINE 0{activeIndex + 1}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1F1D1B]/85 border border-[#C9A978]/35 px-3 py-1 text-[#C9A978] backdrop-blur-md">
+                        <Wallet className="w-3 h-3" />
+                        {currentService.startingBudget}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1F1D1B]/85 border border-white/15 px-3 py-1 text-[#EAE2D6] backdrop-blur-md">
+                        <Clock className="w-3 h-3 text-[#C9A978]" />
+                        {currentService.typicalTimeline}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Crossfading Main Visual */}
-                <div className="relative h-80 overflow-hidden bg-[#1F1D1B]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentService.id}
-                      initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.75, ease: LUXURY_EASE }}
-                      className="h-full w-full"
-                    >
-                      <SafeImage
-                        src={currentService.heroImage}
-                        alt={currentService.name}
-                        className="h-full w-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#2A2622] via-transparent to-transparent" />
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <div className="absolute bottom-4 left-6 right-6">
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#C9A978]">
-                      {currentService.startingBudget} · {currentService.typicalTimeline}
-                    </div>
-                    <h3 className="font-serif text-3xl font-medium text-white mt-0.5">
+                {/* Details */}
+                <div className="p-5 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+                  <div>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-medium text-white">
                       {currentService.name}
                     </h3>
-                  </div>
-                </div>
+                    <p className="mt-1 text-sm font-medium text-[#C9A978]">
+                      {currentService.shortTagline}
+                    </p>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#D9CEBD]/90">
+                      {currentService.description}
+                    </p>
 
-                {/* Mini Gallery Thumbnails */}
-                {currentService.gallery.length > 0 && (
-                  <div className="grid grid-cols-3 gap-2.5 px-6 pt-4">
-                    {currentService.gallery.slice(0, 3).map((img, i) => (
-                      <div
-                        key={`${currentService.id}-${i}`}
-                        className="h-20 overflow-hidden rounded-xl border border-white/10"
-                      >
-                        <SafeImage
-                          src={img}
-                          alt={`${currentService.name} detail ${i + 1}`}
-                          className="h-full w-full object-cover"
-                        />
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/10 pt-4">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A978] mb-2">
+                          Key Deliverables
+                        </div>
+                        <ul className="space-y-1.5">
+                          {currentService.designFeatures.slice(0, 3).map((feat, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2 text-xs leading-relaxed text-[#EAE2D6]/90"
+                            >
+                              <Sparkles className="w-3.5 h-3.5 text-[#C9A978] shrink-0 mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                    ))}
-                  </div>
-                )}
 
-                {/* Quick-Jump Step Pills */}
-                <div className="px-6 pt-5 pb-6 space-y-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {activeServices.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => scrollToService(idx)}
-                        className={`rounded-full px-3 py-1 text-[10px] font-semibold transition border ${
-                          idx === activeIndex
-                            ? 'border-[#C9A978] bg-[#C9A978] text-[#1F1D1B]'
-                            : 'border-white/15 bg-white/5 text-[#D9CEBD] hover:border-[#C9A978]/60'
-                        }`}
-                      >
-                        0{idx + 1} · {s.name}
-                      </button>
-                    ))}
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300 mb-2">
+                          Client Benefits
+                        </div>
+                        <ul className="space-y-1.5">
+                          {currentService.benefits.slice(0, 3).map((benefit, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2 text-xs leading-relaxed text-[#EAE2D6]/90"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                              <span>{benefit}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-3 pt-1">
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                      to={`/services/${currentService.slug}`}
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#C9A978] px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#1F1D1B] hover:bg-[#FAF8F5] transition"
+                    >
+                      Explore {currentService.name}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={openJourneyModal}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition"
+                    >
+                      Consult For This Space
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
                         openWhatsAppModal({
-                          pageTitle: currentService.name,
-                          pagePath: `/services/${currentService.slug}`,
+                          pageTitle: 'Guided Service Flow',
+                          pagePath: '/',
                           contextType: 'service',
                           contextName: currentService.name,
                         })
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-xs font-semibold text-white hover:bg-[#1EBE5D] transition"
+                      aria-label={`WhatsApp inquiry for ${currentService.name}`}
+                      className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500 hover:text-white transition"
                     >
                       <MessageCircle className="w-4 h-4" />
-                      WhatsApp About {currentService.name.split(' ')[0]}
                     </button>
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

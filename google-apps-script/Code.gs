@@ -58,7 +58,7 @@ function doGet(e) {
 function handleGetGoogleReviews() {
   try {
     var cache = CacheService.getScriptCache();
-    var cached = cache.get('google_reviews_4plus_v1');
+    var cached = cache.get('google_reviews_4plus_v2');
     if (cached) {
       return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
     }
@@ -67,67 +67,114 @@ function handleGetGoogleReviews() {
     var apiKey = props.getProperty('GOOGLE_PLACES_API_KEY');
     var placeId = props.getProperty('GOOGLE_PLACE_ID');
 
-    if (!apiKey || !placeId) {
-      return jsonResponse({
-        configured: false,
-        reviews: [],
-        message: 'Set GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID in Apps Script Project Properties.',
+    // Mode A: Automatic Live Google Places API (sorted newest first, 15-min cache)
+    if (apiKey && placeId) {
+      var legacyUrl =
+        'https://maps.googleapis.com/maps/api/place/details/json?place_id=' +
+        encodeURIComponent(placeId) +
+        '&fields=rating,user_ratings_total,reviews&reviews_sort=newest&key=' +
+        encodeURIComponent(apiKey);
+      var res = UrlFetchApp.fetch(legacyUrl, {
+        method: 'get',
+        muteHttpExceptions: true,
       });
+
+      if (res.getResponseCode() === 200) {
+        var json = JSON.parse(res.getContentText());
+        var result = json.result || {};
+        var allReviews = Array.isArray(result.reviews) ? result.reviews : [];
+        var filtered = [];
+
+        for (var i = 0; i < allReviews.length; i++) {
+          var r = allReviews[i];
+          if (Number(r.rating) >= 4) {
+            filtered.push({
+              authorName: r.author_name || 'Verified Google Reviewer',
+              authorPhoto: r.profile_photo_url || '',
+              authorUri: r.author_url || '',
+              rating: Number(r.rating),
+              text: r.text || '',
+              relativeTime: r.relative_time_description || 'Recent review',
+            });
+          }
+        }
+
+        if (filtered.length > 0) {
+          var apiPayload = JSON.stringify({
+            configured: true,
+            overallRating: result.rating || 5,
+            totalReviews: result.user_ratings_total || filtered.length,
+            reviews: filtered,
+          });
+          // Short 15-minute cache (900s) so newly posted Google reviews appear promptly
+          cache.put('google_reviews_4plus_v2', apiPayload, 900);
+          return ContentService.createTextOutput(apiPayload).setMimeType(ContentService.MimeType.JSON);
+        }
+      } else {
+        logServerError('PLACES_API_HTTP_' + res.getResponseCode(), res.getContentText(), placeId);
+      }
     }
 
-    // Google Places API (New) Place Details endpoint
-    var url =
-      'https://places.googleapis.com/v1/places/' +
-      encodeURIComponent(placeId) +
-      '?fields=rating,userRatingCount,reviews';
-    var res = UrlFetchApp.fetch(url, {
-      method: 'get',
-      headers: {
-        'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'rating,userRatingCount,reviews',
-      },
-      muteHttpExceptions: true,
-    });
-
-    if (res.getResponseCode() !== 200) {
-      logServerError('PLACES_API_HTTP_' + res.getResponseCode(), res.getContentText(), placeId);
-      return jsonResponse({
-        configured: true,
-        reviews: [],
-        error: 'Places API returned HTTP ' + res.getResponseCode(),
-      });
+    // Mode B: Free Google_Reviews Sheet Tab (newest bottom rows returned first)
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var reviewSheet = ss.getSheetByName('Google_Reviews');
+    if (!reviewSheet) {
+      reviewSheet = ss.insertSheet('Google_Reviews');
+      reviewSheet.appendRow([
+        'Reviewer Name',
+        'Rating',
+        'Review Text',
+        'Relative Time',
+        'Author Photo URL',
+        'Show on Website',
+      ]);
+      reviewSheet
+        .getRange(1, 1, 1, 6)
+        .setFontWeight('bold')
+        .setBackground('#1F1D1B')
+        .setFontColor('#FAF8F5');
+      reviewSheet.setFrozenRows(1);
     }
 
-    var data = JSON.parse(res.getContentText());
-    var allReviews = Array.isArray(data.reviews) ? data.reviews : [];
-    var filtered = [];
+    var values = reviewSheet.getDataRange().getValues();
+    var sheetReviews = [];
+    var ratingSum = 0;
+    for (var rowIdx = values.length - 1; rowIdx >= 1; rowIdx--) {
+      var row = values[rowIdx];
+      var reviewerName = String(row[0] || '').trim();
+      var ratingNum = Number(row[1] || 0);
+      var reviewText = String(row[2] || '').trim();
+      var relTime = String(row[3] || 'Verified Google Review').trim();
+      var photoUrl = String(row[4] || '').trim();
+      var showFlag = String(row[5] || 'Yes').trim().toLowerCase();
 
-    for (var i = 0; i < allReviews.length; i++) {
-      var r = allReviews[i];
-      if (Number(r.rating) >= 4) {
-        filtered.push({
-          authorName:
-            (r.authorAttribution && r.authorAttribution.displayName) || 'Verified Google Reviewer',
-          authorPhoto: (r.authorAttribution && r.authorAttribution.photoUri) || '',
-          authorUri: (r.authorAttribution && r.authorAttribution.uri) || '',
-          rating: Number(r.rating),
-          text: (r.text && r.text.text) || (r.originalText && r.originalText.text) || '',
-          relativeTime: r.relativePublishTimeDescription || 'Recent review',
+      if (reviewerName && reviewText && ratingNum >= 4 && showFlag !== 'no' && showFlag !== 'false') {
+        ratingSum += ratingNum;
+        sheetReviews.push({
+          authorName: reviewerName,
+          authorPhoto: photoUrl,
+          rating: ratingNum,
+          text: reviewText,
+          relativeTime: relTime,
         });
       }
     }
 
-    var payload = JSON.stringify({
-      configured: true,
-      overallRating: data.rating || 5,
-      totalReviews: data.userRatingCount || filtered.length,
-      reviews: filtered,
+    if (sheetReviews.length > 0) {
+      var sheetPayload = JSON.stringify({
+        configured: true,
+        overallRating: Number((ratingSum / sheetReviews.length).toFixed(1)),
+        totalReviews: sheetReviews.length,
+        reviews: sheetReviews,
+      });
+      return ContentService.createTextOutput(sheetPayload).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return jsonResponse({
+      configured: false,
+      reviews: [],
+      message: 'Add Featurable Widget ID, Places API keys, or rows in Google_Reviews tab.',
     });
-
-    // Cache for 6 hours (21600s) to stay well within free API limits
-    cache.put('google_reviews_4plus_v1', payload, 21600);
-
-    return ContentService.createTextOutput(payload).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     logServerError('REVIEWS_EXCEPTION', String(err), '');
     return jsonResponse({ configured: false, reviews: [], error: String(err) });
@@ -170,6 +217,9 @@ function doPost(e) {
     }
 
     var isPhoneOnly = payload.mode === 'phone_only';
+    var isProgressive = payload.mode === 'progressive_upsert';
+    var incomingLeadId = sanitizeText(payload.leadId, 40);
+    var requestedStatus = sanitizeText(payload.submissionStatus, 40);
 
     var rawPhone = String(payload.phone || '').trim();
     var normalizedPhone = rawPhone.replace(/[\s()-]/g, '');
@@ -191,10 +241,14 @@ function doPost(e) {
     var message = sanitizeText(payload.message, 1500);
     var leadSource =
       sanitizeText(payload.leadSource, 80) ||
-      (isPhoneOnly ? 'Quick Phone Callback' : 'Website Enquiry Form');
+      (isProgressive
+        ? 'Scroll-Triggered Contact Popup'
+        : isPhoneOnly
+        ? 'Quick Phone Callback'
+        : 'Website Enquiry Form');
     var privacyConsent = payload.privacyConsent === true || payload.privacyConsent === 'true';
 
-    if (!isPhoneOnly) {
+    if (!isPhoneOnly && !isProgressive) {
       if (
         !fullName ||
         !email ||
@@ -224,8 +278,8 @@ function doPost(e) {
         });
       }
     } else {
-      // Clean defaults for Phone-Only Callback leads so team can call & fill details
-      fullName = fullName || 'Callback Request';
+      // Clean defaults for Phone-Only Callback or Progressive Step-1 leads
+      fullName = fullName || (isProgressive ? 'Incomplete Enquiry' : 'Callback Request');
       email = email || '—';
       location = location || 'Hyderabad (To Confirm)';
       projectType = projectType || 'Callback Request';
@@ -233,14 +287,15 @@ function doPost(e) {
       expectedTimeline = expectedTimeline || 'Immediate Callback';
     }
 
-    // 3. Duplicate & basic rate-limit check (5-minute window via CacheService)
+    // 3. Duplicate & basic rate-limit check (skip dedup when updating an existing progressive leadId)
     var cache = CacheService.getScriptCache();
-    var dedupRaw = isPhoneOnly
+    var isUpdatingExisting = Boolean(isProgressive && incomingLeadId);
+    var dedupRaw = isPhoneOnly || isProgressive
       ? normalizedPhone + '|' + leadSource
       : email + '|' + normalizedPhone + '|' + projectType;
     var dedupKey = 'dedup_' + Utilities.base64EncodeWebSafe(dedupRaw).slice(0, 60);
 
-    if (cache.get(dedupKey)) {
+    if (!isUpdatingExisting && cache.get(dedupKey)) {
       return jsonResponse({
         success: false,
         duplicate: true,
@@ -249,10 +304,10 @@ function doPost(e) {
       });
     }
 
-    var rateRaw = isPhoneOnly ? normalizedPhone : email;
+    var rateRaw = isPhoneOnly || isProgressive ? normalizedPhone : email;
     var rateKey = 'rate_' + Utilities.base64EncodeWebSafe(rateRaw).slice(0, 60);
     var recentCount = Number(cache.get(rateKey) || '0');
-    if (recentCount >= 5) {
+    if (!isUpdatingExisting && recentCount >= 5) {
       return jsonResponse({
         success: false,
         error: 'Too many requests in a short period. Please call us directly at ' + STUDIO_PHONE + '.',
@@ -263,14 +318,16 @@ function doPost(e) {
     var ss = getTargetSpreadsheet();
     var sheet = ensureEnquirySheet(ss);
 
-    // 5. Generate unique Lead ID & IST timestamp
+    // 5. Reuse existing Lead ID when updating, or generate a new one
     var now = new Date();
     var datePart = Utilities.formatDate(now, 'Asia/Kolkata', 'yyyyMMdd');
     var randomPart = Math.floor(1000 + Math.random() * 9000);
-    var leadId = 'LD-' + datePart + '-' + randomPart;
+    var leadId = incomingLeadId || 'LD-' + datePart + '-' + randomPart;
     var submissionDate = Utilities.formatDate(now, 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm:ss a');
+    var finalStatus =
+      requestedStatus || (isPhoneOnly ? 'New Callback' : isProgressive ? 'Incomplete' : 'Verified & Saved');
 
-    // 6. Append new row mapped strictly to columns 1..12
+    // 6. Upsert row mapped strictly to columns 1..12
     var row = [
       leadId,
       submissionDate,
@@ -283,38 +340,55 @@ function doPost(e) {
       expectedTimeline,
       message || '—',
       leadSource,
-      isPhoneOnly ? 'New Callback' : 'Verified & Saved',
+      finalStatus,
     ];
 
-    sheet.appendRow(row);
-    var insertedRow = sheet.getLastRow();
+    var targetRowNumber = 0;
+    if (isUpdatingExisting && sheet.getLastRow() > 1) {
+      var idValues = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+      for (var rIdx = idValues.length - 1; rIdx >= 0; rIdx--) {
+        if (String(idValues[rIdx][0]).trim() === incomingLeadId) {
+          targetRowNumber = rIdx + 2;
+          sheet.getRange(targetRowNumber, 1, 1, row.length).setValues([row]);
+          break;
+        }
+      }
+    }
 
-    cache.put(dedupKey, leadId, 300);
-    cache.put(rateKey, String(recentCount + 1), 600);
+    if (targetRowNumber === 0) {
+      sheet.appendRow(row);
+      targetRowNumber = sheet.getLastRow();
+      cache.put(dedupKey, leadId, 300);
+      cache.put(rateKey, String(recentCount + 1), 600);
+    }
 
-    // 7. Send instant email notification
-    sendLeadNotificationEmails({
-      leadId: leadId,
-      submissionDate: submissionDate,
-      fullName: fullName,
-      email: email,
-      phone: phone,
-      location: location,
-      projectType: projectType,
-      budgetRange: budgetRange,
-      expectedTimeline: expectedTimeline,
-      message: message || '—',
-      leadSource: leadSource,
-      isPhoneOnly: isPhoneOnly,
-    });
+    // 7. Send instant email notification on new lead creation or final completion
+    if (!isUpdatingExisting || finalStatus === 'Completed' || finalStatus === 'New') {
+      sendLeadNotificationEmails({
+        leadId: leadId,
+        submissionDate: submissionDate,
+        fullName: fullName,
+        email: email,
+        phone: phone,
+        location: location,
+        projectType: projectType,
+        budgetRange: budgetRange,
+        expectedTimeline: expectedTimeline,
+        message: message || '—',
+        leadSource: leadSource,
+        isPhoneOnly: isPhoneOnly || (isProgressive && finalStatus === 'Incomplete'),
+      });
+    }
 
     return jsonResponse({
       success: true,
       leadId: leadId,
       submissionDate: submissionDate,
-      rowNumber: insertedRow,
+      rowNumber: targetRowNumber,
       message: isPhoneOnly
         ? 'Thank you! Your number is saved. Our design advisor will call you shortly.'
+        : finalStatus === 'Incomplete'
+        ? 'Phone number saved. Continue to add your project details.'
         : 'Enquiry verified and saved to Google Sheets.',
     });
   } catch (err) {

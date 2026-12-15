@@ -13,8 +13,7 @@ export const initialWebsiteSettings: WebsiteSettings = {
   heroHeadline: 'Spaces That Reflect Your Lifestyle.',
   heroSubtitle:
     'Bespoke residential & commercial interior architecture crafted with timeless natural materials, serene spatial proportions, and turnkey precision across Hyderabad & Telangana.',
-  heroBannerUrl:
-    'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1920&q=85',
+  heroBannerUrl: '/images/services/3d-visualisations.jpg',
   socialLinks: {
     instagram: 'https://www.instagram.com/urbanspacing?hvrq=MWk2d2F1c3ZleDRjdw==',
     pinterest: 'https://pinterest.com/urbanspacinginteriors',
@@ -23,7 +22,7 @@ export const initialWebsiteSettings: WebsiteSettings = {
   },
   seoTitle: 'URBAN SPACING INTERIORS | Luxury Interior Design Studio in Hyderabad & Telangana',
   seoDescription:
-    'Turnkey full home interiors, German-engineered modular kitchens, luxury villas, and executive commercial spaces by URBAN SPACING INTERIORS.',
+    'Architectural Floor Plans, Furniture Layouts, 3D Visualisations, GFC Production Drawings, and False Ceiling Designs by URBAN SPACING INTERIORS.',
 };
 
 export const initialWhatsAppConfig: WhatsAppConfig = {

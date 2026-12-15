@@ -5,10 +5,10 @@ export const initialTestimonials: Testimonial[] = [
     id: 'tst-1',
     clientName: 'Vikramaditya & Meera Rao',
     location: 'Jubilee Hills, Hyderabad',
-    projectType: 'Full Home Interiors (3,850 sq.ft)',
+    projectType: 'Floor Plans & 3D Visualisations',
     rating: 5,
     quote:
-      'URBAN SPACING INTERIORS translated our vague vision of warm minimalism into a home that feels calm every single hour of the day. Their 3D renders matched the final execution down to the marble veining and brass shadow gaps.',
+      'URBAN SPACING INTERIORS translated our vision of warm minimalism into a home that feels calm every hour of the day. Their 3D visualisations matched the final execution down to the marble veining and brass shadow gaps.',
     avatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
     isActive: true,
@@ -17,11 +17,11 @@ export const initialTestimonials: Testimonial[] = [
   {
     id: 'tst-2',
     clientName: 'Dr. Siddharth Reddy',
-    location: 'Bhagyanagar, Karimnagar',
-    projectType: 'Minimalist Villa Interiors',
+    location: 'Kothapet, Hyderabad',
+    projectType: 'Furniture Layouts & Production Drawings',
     rating: 5,
     quote:
-      'What stood out was their transparent budgeting and site discipline. Even for an outstation villa project in Karimnagar, their engineers delivered on schedule with zero compromises on joinery quality.',
+      'What stood out was their millimeter-accurate GFC production drawings and site clarity. Our carpenters and lighting contractors executed the entire villa without a single rework.',
     avatar:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
     isActive: true,
@@ -31,26 +31,13 @@ export const initialTestimonials: Testimonial[] = [
     id: 'tst-3',
     clientName: 'Ananya Deshmukh',
     location: 'Gachibowli, Hyderabad',
-    projectType: 'Modular Kitchen & Living Room',
+    projectType: 'False Ceiling Designs & Lighting',
     rating: 5,
     quote:
-      'My modular kitchen is now everyone’s favorite corner of our apartment. The hidden appliance pantry and island storage completely transformed how we cook and host friends.',
+      'The sculpted gypsum false ceiling and warm 3000K cove illumination completely transformed our living and dining spaces while neatly hiding every AC duct.',
     avatar:
       'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80',
     isActive: true,
     showOnHomepage: true,
-  },
-  {
-    id: 'tst-4',
-    clientName: 'Karthikeya Infra Group',
-    location: 'Hanamkonda, Warangal',
-    projectType: 'Corporate Office Interiors (5,200 sq.ft)',
-    rating: 5,
-    quote:
-      'Our new headquarters reflects the exact architectural credibility we wanted to project to institutional clients. Acoustic comfort and lighting ergonomics are phenomenal.',
-    avatar:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
-    isActive: true,
-    showOnHomepage: false,
   },
 ];

@@ -5,6 +5,7 @@ import { MapPin, ArrowUpRight } from 'lucide-react';
 import { InteriorProject } from '@/types';
 import { SafeImage } from '@/components/common/SafeImage';
 import { LUXURY_EASE } from '@/components/common/MotionReveal';
+import { getGoogleMapsLocationUrl } from '@/utils/mapsLinks';
 
 interface ProjectCardProps {
   project: InteriorProject;
@@ -45,8 +46,23 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       <div className="p-6">
         <div className="flex items-center gap-1.5 text-xs font-medium text-[#9A7B4F]">
-          <MapPin className="w-3.5 h-3.5" />
-          <span>{project.location}</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              window.open(
+                getGoogleMapsLocationUrl(project.location),
+                '_blank',
+                'noopener,noreferrer'
+              );
+            }}
+            title={`Open ${project.location} in Google Maps`}
+            className="inline-flex items-center gap-1.5 hover:text-[#1F1D1B] hover:underline transition-colors cursor-pointer"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            <span>{project.location}</span>
+          </button>
           <span className="text-[#D9CEBD]">·</span>
           <span className="text-[#9C8E7D]">{project.areaSqFt}</span>
         </div>

@@ -1,4 +1,8 @@
-import { environment, isGoogleScriptConfigured } from '@/config/environment';
+import {
+  environment,
+  isFeaturableConfigured,
+  isGoogleScriptConfigured,
+} from '@/config/environment';
 
 export interface EnquiryPayload {
   fullName: string;
@@ -20,6 +24,19 @@ export interface PhoneCallbackPayload {
   projectType?: string;
   budgetRange?: string;
   message?: string;
+  leadSource?: string;
+  websiteUrl?: string;
+}
+
+export interface ProgressiveUpsertPayload {
+  leadId?: string;
+  phone: string;
+  fullName?: string;
+  email?: string;
+  location?: string;
+  projectType?: string;
+  message?: string;
+  submissionStatus: 'Incomplete' | 'Completed';
   leadSource?: string;
   websiteUrl?: string;
 }
@@ -239,9 +256,117 @@ export async function submitPhoneCallbackToGoogleSheets(
 }
 
 /**
- * Fetches verified 4★ and 5★ Google Reviews via the Apps Script Places proxy (?action=reviews).
+ * Progressive Multi-Step Contact Upsert:
+ * Step 1 creates an `Incomplete` lead and returns `leadId`; subsequent steps
+ * update that exact same lead row and mark it `Completed` on final submission.
+ */
+export async function upsertProgressiveLeadToGoogleSheets(
+  payload: ProgressiveUpsertPayload
+): Promise<GoogleSheetsSubmissionResult> {
+  if (payload.websiteUrl && payload.websiteUrl.trim().length > 0) {
+    return {
+      verified: false,
+      status: 'error',
+      message: 'Submission rejected by automated spam check.',
+    };
+  }
+
+  const digits = payload.phone.replace(/\D/g, '').slice(-10);
+  const res = await postToAppsScript({
+    mode: 'progressive_upsert',
+    leadId: payload.leadId || '',
+    phone: digits,
+    fullName: payload.fullName?.trim() || '',
+    email: payload.email?.trim() || '',
+    location: payload.location?.trim() || 'Hyderabad',
+    projectType: payload.projectType || 'Floor Plans',
+    budgetRange: 'To Be Discussed',
+    expectedTimeline: 'To Confirm',
+    message: payload.message?.trim() || '',
+    submissionStatus: payload.submissionStatus,
+    privacyConsent: true,
+    leadSource: payload.leadSource || 'Scroll-Triggered Contact Popup',
+    websiteUrl: payload.websiteUrl || '',
+  });
+
+  // Compatibility fallback if the deployed Apps Script hasn't been re-published yet
+  if (
+    !res.verified &&
+    res.status === 'error' &&
+    /missing one or more required enquiry fields/i.test(res.message)
+  ) {
+    return postToAppsScript({
+      mode: 'phone_only',
+      fullName: payload.fullName?.trim() || `Incomplete Lead (${digits})`,
+      email: payload.email?.trim() || `callback-${digits}@urbanspacing.in`,
+      phone: digits,
+      location: payload.location?.trim() || 'Hyderabad',
+      projectType: payload.projectType || 'Floor Plans',
+      budgetRange: 'To Be Discussed',
+      expectedTimeline: 'Immediate Callback',
+      message: payload.message?.trim() || `Status: ${payload.submissionStatus}`,
+      privacyConsent: true,
+      leadSource: payload.leadSource || 'Scroll-Triggered Contact Popup',
+      websiteUrl: payload.websiteUrl || '',
+    });
+  }
+
+  return res;
+}
+
+/**
+ * Fetches verified 4★ and 5★ Google Reviews (sorted newest first).
+ * Supports:
+ *  1) Free automatic sync via Featurable (VITE_FEATURABLE_WIDGET_ID - no credit card required)
+ *  2) Google Apps Script proxy (?action=reviews -> Places API newest OR Google_Reviews sheet tab)
  */
 export async function fetchGoogleFourFiveStarReviews(): Promise<GoogleReviewsResponse> {
+  // 1. Free Featurable auto-sync (no billing card needed)
+  if (isFeaturableConfigured()) {
+    try {
+      const res = await fetch(
+        `https://featurable.com/api/v1/widgets/${encodeURIComponent(environment.featurableWidgetId)}`,
+        { method: 'GET', mode: 'cors' }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const rawList = Array.isArray(json?.reviews) ? json.reviews : [];
+        const mapped: GooglePlaceReview[] = rawList
+          .map((item: Record<string, unknown>) => {
+            const reviewer = (item.reviewer as Record<string, unknown>) || {};
+            const rawRating = Number(item.starRating ?? item.rating ?? 5);
+            return {
+              authorName: String(reviewer.displayName || item.authorName || 'Google Reviewer'),
+              authorPhoto: String(reviewer.profilePhotoUrl || item.authorPhoto || ''),
+              rating: rawRating,
+              text: String(item.comment || item.text || ''),
+              relativeTime: String(
+                item.createTime
+                  ? new Date(String(item.createTime)).toLocaleDateString('en-IN', {
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : item.relativeTime || 'Verified Google Review'
+              ),
+            };
+          })
+          .filter((r: GooglePlaceReview) => r.rating >= 4 && r.text.trim().length > 0);
+
+        if (mapped.length > 0) {
+          return {
+            configured: true,
+            overallRating: Number(json?.averageRating) || 5,
+            totalReviews: Number(json?.totalReviewCount) || mapped.length,
+            reviews: mapped,
+          };
+        }
+      }
+    } catch {
+      // Fall through to Apps Script proxy
+    }
+  }
+
+  // 2. Apps Script proxy (?action=reviews)
   if (!isGoogleScriptConfigured()) {
     return { configured: false, reviews: [] };
   }
